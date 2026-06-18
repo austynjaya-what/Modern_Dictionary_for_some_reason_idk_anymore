@@ -8,6 +8,7 @@ from bot_logic import gen_pass
 import os
 import requests
 import math
+from logic_poke import Pokemon
 
 description = '''An example bot to showcase the discord.ext.commands extension
 module.
@@ -72,8 +73,8 @@ async def ceil(ctx, number: float):
 @bot.command()
 async def meme(ctx):
     # try by your self 2 min
-    img_name = random.choice(os.listdir('images'))
-    with open(f'images/{img_name}', 'rb') as f:
+    img_name = random.choice(os.listdir('meme'))
+    with open(f'meme/{img_name}', 'rb') as f:
         picture = discord.File(f)
  
     await ctx.send(file=picture)
@@ -89,6 +90,23 @@ async def dog(ctx):
     '''Setiap kali permintaan dog (anjing) dipanggil, program memanggil fungsi get_dog_image_url'''
     image_url = get_dog_image_url()
     await ctx.send(image_url)
+
+# The '$go' command
+@bot.command('go')
+async def go(ctx):
+    author = ctx.author.name  # Getting the name of the message's author
+    # Check whether the user already has a Pokémon. If not, then...
+    # if author not in Pokemon.pokemons.keys():
+    pokemon = Pokemon(author)  # Creating a new Pokémon
+    await ctx.send(await pokemon.info())  # Sending information about the Pokémon
+    image_url = await pokemon.show_img()  # Getting the URL of the Pokémon image
+    if image_url:
+        embed = discord.Embed()  # Creating an embed message
+        embed.set_image(url=image_url)  # Setting up the Pokémon's image
+        await ctx.send(embed=embed)  # Sending an embedded message with an image
+        await ctx.send("You've already created your own Pokémon.")
+    else:
+        await ctx.send("Failed to upload an image of the pokémon.")    
 
 def get_duck_image_url():
     url = 'https://random-d.uk/api/random'
@@ -199,6 +217,4 @@ async def simpan(ctx):
             await ctx.send(f"Menyimpan {file_name}")
     else:
         await ctx.send("Anda lupa mengunggah :(")
-
-
 
